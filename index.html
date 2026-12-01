@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TIKTOK GIFT COIN</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: url('https://media.vneconomy.vn/images/upload/2023/12/14/tik3.png') no-repeat center center fixed;
+            background-size: cover;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Lớp phủ tối nhẹ để chữ và khung nổi bật trên nền ảnh */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 0;
+        }
+
+        /* Góc trái hiển thị số dư */
+        .balance-box {
+            position: fixed;
+            top: 18px;
+            left: 18px;
+            z-index: 10;
+            background: rgba(15, 15, 20, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            user-select: none;
+        }
+
+        #balance-display {
+            color: #ffdf5d;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 2px 4px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        #balance-display:active {
+            background: rgba(255, 223, 93, 0.2);
+        }
+
+        /* Khung chính */
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 92%;
+            max-width: 400px;
+            background: rgba(18, 18, 24, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 28px 24px;
+            text-align: center;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65);
+        }
+
+        .hero-img {
+            width: 130px;
+            height: 130px;
+            object-fit: cover;
+            border-radius: 18px;
+            margin: 0 auto 16px;
+            display: block;
+            border: 2px solid #fe2c55;
+            box-shadow: 0 0 20px rgba(254, 44, 85, 0.45);
+        }
+
+        .title {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 22px;
+            background: linear-gradient(90deg, #25f4ee, #ffffff, #fe2c55);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .input-group {
+            margin-bottom: 14px;
+            text-align: left;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 13px 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.25s, box-shadow 0.25s;
+        }
+
+        .input-group input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .input-group input:focus {
+            border-color: #25f4ee;
+            box-shadow: 0 0 10px rgba(37, 244, 238, 0.25);
+        }
+
+        .btn-confirm {
+            width: 100%;
+            margin-top: 8px;
+            padding: 13px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(90deg, #fe2c55, #ff4d6d);
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.15s, opacity 0.2s;
+            box-shadow: 0 6px 18px rgba(254, 44, 85, 0.4);
+        }
+
+        .btn-confirm:active {
+            transform: scale(0.98);
+        }
+
+        /* Thông báo lỗi giao dịch */
+        .error-box {
+            display: none;
+            margin-top: 16px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: rgba(254, 44, 85, 0.18);
+            border: 1px solid #fe2c55;
+            color: #ff8fa3;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .error-box strong {
+            display: block;
+            color: #ff4d6d;
+            font-size: 15px;
+            margin-bottom: 3px;
+        }
+
+        /* Modal ẩn chỉnh số dư khi double-click/tap vào số */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 320px;
+            background: #141418;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .modal-box h3 {
+            font-size: 16px;
+            margin-bottom: 14px;
+            color: #ffdf5d;
+        }
+
+        .modal-box input {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: #0b0b0e;
+            color: #fff;
+            font-size: 15px;
+            margin-bottom: 14px;
+            outline: none;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-cancel {
+            background: #2c2c34;
+            color: #ccc;
+        }
+
+        .btn-save {
+            background: #25f4ee;
+            color: #000;
+        }
+
+        /* Trang kết quả nền đen hoàn toàn */
+        #result-page {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #000000;
+            z-index: 50;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 24px;
+        }
+
+        .success-title {
+            font-size: 26px;
+            font-weight: 800;
+            color: #25f4ee;
+            margin-bottom: 14px;
+        }
+
+        .success-detail {
+            font-size: 16px;
+            color: #e0e0e0;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .success-detail span {
+            color: #ffdf5d;
+            font-weight: 700;
+        }
+
+        .remaining-balance {
+            font-size: 15px;
+            color: #a0a0a0;
+            margin-top: 6px;
+            margin-bottom: 28px;
+        }
+
+        .remaining-balance span {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .btn-back {
+            padding: 11px 26px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: #16161a;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Góc trái: Tài khoản hiện có -->
+    <div class="balance-box">
+        Tài Khoản hiện có: <span id="balance-display" title="Nhấn 2 lần để chỉnh">0 coin</span>
+    </div>
+
+    <!-- Trang chính -->
+    <div class="container" id="main-page">
+        <img src="https://media.vneconomy.vn/images/upload/2023/12/14/tik3.png" alt="TikTok Coin" class="hero-img">
+        <div class="title">TIKTOK GIFT COIN</div>
+
+        <div class="input-group">
+            <input type="number" id="coin-input" placeholder="Nhập số coin muốn tặng..." min="1">
+        </div>
+
+        <div class="input-group">
+            <input type="text" id="userid-input" placeholder="Nhập ID người dùng...">
+        </div>
+
+        <button class="btn-confirm" id="confirm-btn">Xác nhận</button>
+
+        <!-- Khung báo lỗi khi không đủ coin -->
+        <div class="error-box" id="error-box">
+            <strong>Lỗi giao dịch</strong>
+            Giao dịch không thành công vì số coin trong tài khoản của bạn không đủ!
+        </div>
+    </div>
+
+    <!-- Modal ẩn nhập số dư -->
+    <div class="modal-overlay" id="balance-modal">
+        <div class="modal-box">
+            <h3>Thiết lập số dư Coin</h3>
+            <input type="number" id="new-balance-input" placeholder="Nhập số coin mới..." min="0">
+            <div class="modal-actions">
+                <button class="btn-cancel" id="cancel-modal-btn">Hủy</button>
+                <button class="btn-save" id="save-balance-btn">Xác nhận</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trang kết quả nền đen -->
+    <div id="result-page">
+        <div class="success-title">Đã tặng thành công</div>
+        <div class="success-detail" id="success-detail-text"></div>
+        <div class="remaining-balance" id="remaining-balance-text"></div>
+        <button class="btn-back" id="back-btn">Quay lại</button>
+    </div>
+
+    <script>
+        let currentBalance = 0;
+
+        const balanceDisplay = document.getElementById('balance-display');
+        const balanceModal = document.getElementById('balance-modal');
+        const newBalanceInput = document.getElementById('new-balance-input');
+        const saveBalanceBtn = document.getElementById('save-balance-btn');
+        const cancelModalBtn = document.getElementById('cancel-modal-btn');
+
+        const coinInput = document.getElementById('coin-input');
+        const userIdInput = document.getElementById('userid-input');
+        const confirmBtn = document.getElementById('confirm-btn');
+        const errorBox = document.getElementById('error-box');
+
+        const resultPage = document.getElementById('result-page');
+        const successDetailText = document.getElementById('success-detail-text');
+        const remainingBalanceText = document.getElementById('remaining-balance-text');
+        const backBtn = document.getElementById('back-btn');
+
+        function updateBalanceUI() {
+            balanceDisplay.textContent = currentBalance.toLocaleString('vi-VN') + ' coin';
+        }
+
+        // Hỗ trợ nhấn 2 lần (cả chuột lẫn cảm ứng trên điện thoại) vào số coin để mở bảng ẩn
+        let lastTap = 0;
+        balanceDisplay.addEventListener('click', function () {
+            const now = Date.now();
+            if (now - lastTap < 350) {
+                newBalanceInput.value = currentBalance;
+                balanceModal.style.display = 'flex';
+                newBalanceInput.focus();
+            }
+            lastTap = now;
+        });
+
+        cancelModalBtn.addEventListener('click', () => {
+            balanceModal.style.display = 'none';
+        });
+
+        saveBalanceBtn.addEventListener('click', () => {
+            const val = parseInt(newBalanceInput.value, 10);
+            if (!isNaN(val) && val >= 0) {
+                currentBalance = val;
+                updateBalanceUI();
+                errorBox.style.display = 'none';
+            }
+            balanceModal.style.display = 'none';
+        });
+
+        // Xử lý nút Xác nhận tặng coin
+        confirmBtn.addEventListener('click', () => {
+            const giftAmount = parseInt(coinInput.value, 10);
+            const targetUser = userIdInput.value.trim();
+
+            if (isNaN(giftAmount) || giftAmount <= 0) {
+                alert('Vui lòng nhập số coin hợp lệ!');
+                return;
+            }
+
+            if (!targetUser) {
+                alert('Vui lòng nhập ID người dùng!');
+                return;
+            }
+
+            // Kiểm tra số dư tài khoản
+            if (currentBalance < giftAmount) {
+                errorBox.style.display = 'block';
+                return;
+            }
+
+            // Trừ số dư và chuyển sang trang nền đen
+            errorBox.style.display = 'none';
+            currentBalance -= giftAmount;
+            updateBalanceUI();
+
+            successDetailText.innerHTML = `<span>${giftAmount.toLocaleString('vi-VN')} coin</span> cho <span>${targetUser}</span>`;
+            remainingBalanceText.innerHTML = `Tài khoản hiện còn: <span>${currentBalance.toLocaleString('vi-VN')} coin</span>`;
+
+            resultPage.style.display = 'flex';
+        });
+
+        // Nút quay lại trang chính
+        backBtn.addEventListener('click', () => {
+            resultPage.style.display = 'none';
+            coinInput.value = '';
+            userIdInput.value = '';
+        });
+    </script>
+</body>
+              </html>
+              
