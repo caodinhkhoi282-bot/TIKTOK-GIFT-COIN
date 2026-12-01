@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TIKTOK GIFT COIN</title>
+    <title>TIKTOk GIFT COIN</title>
     <style>
         * {
             box-sizing: border-box;
@@ -24,7 +24,6 @@
             overflow-x: hidden;
         }
 
-        /* Lớp phủ tối nhẹ để chữ và khung nổi bật trên nền ảnh */
         body::before {
             content: '';
             position: fixed;
@@ -164,7 +163,7 @@
             margin-bottom: 3px;
         }
 
-        /* Modal ẩn chỉnh số dư khi double-click/tap vào số */
+        /* Modal ẩn chỉnh số dư */
         .modal-overlay {
             display: none;
             position: fixed;
@@ -228,7 +227,7 @@
             color: #000;
         }
 
-        /* Trang kết quả nền đen hoàn toàn */
+        /* Trang kết quả nền đen */
         #result-page {
             display: none;
             position: fixed;
@@ -295,7 +294,7 @@
     <!-- Trang chính -->
     <div class="container" id="main-page">
         <img src="https://media.vneconomy.vn/images/upload/2023/12/14/tik3.png" alt="TikTok Coin" class="hero-img">
-        <div class="title">TIKTOK GIFT COIN</div>
+        <div class="title">TIKTOk GIFT COIN</div>
 
         <div class="input-group">
             <input type="number" id="coin-input" placeholder="Nhập số coin muốn tặng..." min="1">
@@ -357,7 +356,6 @@
             balanceDisplay.textContent = currentBalance.toLocaleString('vi-VN') + ' coin';
         }
 
-        // Hỗ trợ nhấn 2 lần (cả chuột lẫn cảm ứng trên điện thoại) vào số coin để mở bảng ẩn
         let lastTap = 0;
         balanceDisplay.addEventListener('click', function () {
             const now = Date.now();
@@ -383,7 +381,6 @@
             balanceModal.style.display = 'none';
         });
 
-        // Xử lý nút Xác nhận tặng coin
         confirmBtn.addEventListener('click', () => {
             const giftAmount = parseInt(coinInput.value, 10);
             const targetUser = userIdInput.value.trim();
@@ -398,13 +395,11 @@
                 return;
             }
 
-            // Kiểm tra số dư tài khoản
             if (currentBalance < giftAmount) {
                 errorBox.style.display = 'block';
                 return;
             }
 
-            // Trừ số dư và chuyển sang trang nền đen
             errorBox.style.display = 'none';
             currentBalance -= giftAmount;
             updateBalanceUI();
@@ -415,7 +410,6 @@
             resultPage.style.display = 'flex';
         });
 
-        // Nút quay lại trang chính
         backBtn.addEventListener('click', () => {
             resultPage.style.display = 'none';
             coinInput.value = '';
@@ -423,5 +417,4 @@
         });
     </script>
 </body>
-              </html>
-              
+</html>
